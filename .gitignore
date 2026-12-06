@@ -1,7 +1,11 @@
-web_app/.venv/
-web_app/.env
-**/__pycache__/
-*.pyc
+# PC C app
+pc_app/.env
+pc_app/*.db
+pc_app/*.db-wal
+pc_app/*.db-shm
+pc_app/*.exe
+pc_app/*.csv
+pc_app/build/
 
 # Android app
 android_app/.gradle/
@@ -10,4 +14,3 @@ android_app/build/
 android_app/app/build/
 android_app/.idea/
 android_app/*.iml
-
