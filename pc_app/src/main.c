@@ -12,7 +12,7 @@
 #include <time.h>
 #include <windows.h>
 
-#define MAX_CHART_POINTS   300
+#define MAX_CHART_POINTS   600
 #define MAX_CMD_QUEUE      16
 
 #define WM_APP_DATA        (WM_APP + 1)
@@ -30,7 +30,6 @@ enum {
     IDC_EDIT_ADV,
     IDC_COMBO_FILTER,
     IDC_EDIT_WINDOW,
-    IDC_COMBO_MASK,
     IDC_BTN_APPLY,
     IDC_BTN_DEFAULT,
     IDC_BTN_R5,
@@ -44,7 +43,6 @@ enum {
     IDC_LBL_ADV,
     IDC_LBL_FILTER,
     IDC_LBL_WINDOW,
-    IDC_LBL_MASK,
     IDC_LBL_CHART_TITLE
 };
 
@@ -61,7 +59,7 @@ static HBRUSH g_bg_brush = NULL;
 
 /* Controls */
 static HWND g_combo_port, g_btn_refresh, g_btn_connect, g_btn_export, g_lbl_conn;
-static HWND g_edit_period, g_edit_adv, g_combo_filter, g_edit_window, g_combo_mask;
+static HWND g_edit_period, g_edit_adv, g_combo_filter, g_edit_window;
 static HWND g_btn_apply, g_btn_default, g_lbl_cmd;
 static HWND g_btn_r5, g_btn_r15, g_btn_r60, g_btn_rall;
 
@@ -568,7 +566,6 @@ static void sync_cfg_inputs_from_device(void)
     set_wide_text(g_edit_window, buf);
 
     if (c.filter <= 2) SendMessageW(g_combo_filter, CB_SETCURSEL, c.filter, 0);
-    if (c.mask >= 1 && c.mask <= 3) SendMessageW(g_combo_mask, CB_SETCURSEL, c.mask - 1, 0);
 }
 
 static uint32_t read_edit_u32(HWND hw, bool *ok)
@@ -607,7 +604,6 @@ static void on_apply_config(void)
     uint32_t adv    = read_edit_u32(g_edit_adv, &ok2);
     uint32_t win    = read_edit_u32(g_edit_window, &ok3);
     int filter_sel  = (int)SendMessageW(g_combo_filter, CB_GETCURSEL, 0, 0);
-    int mask_sel    = (int)SendMessageW(g_combo_mask, CB_GETCURSEL, 0, 0);
 
     if (!ok1 || period < CFG_PERIOD_MIN || period > CFG_PERIOD_MAX) {
         set_wide_text(g_lbl_cmd, "Chu kỳ đo phải từ 500 - 60000 ms");
@@ -622,7 +618,6 @@ static void on_apply_config(void)
         return;
     }
     uint32_t filter = (filter_sel >= 0 && filter_sel <= 2) ? (uint32_t)filter_sel : 1;
-    uint32_t mask   = (mask_sel >= 0 && mask_sel <= 2) ? (uint32_t)(mask_sel + 1) : 3;
 
     proto_cfg_t cur;
     EnterCriticalSection(&g_state_cs);
@@ -654,12 +649,6 @@ static void on_apply_config(void)
         snprintf(body, sizeof(body), "SET,WINDOW,%lu", (unsigned long)win);
         snprintf(val, sizeof(val), "%lu", (unsigned long)win);
         enqueue_cmd("WINDOW", body, val);
-        queued++;
-    }
-    if (mask != cur.mask) {
-        snprintf(body, sizeof(body), "SET,MASK,%lu", (unsigned long)mask);
-        snprintf(val, sizeof(val), "%lu", (unsigned long)mask);
-        enqueue_cmd("MASK", body, val);
         queued++;
     }
 
@@ -720,7 +709,7 @@ static void layout_controls(int w, int h)
     MoveWindow(g_lbl_conn,    x + 334, 15, w - 108 - (x + 344), 20, TRUE);
 
     /* Hàng 2: Dải cấu hình 2 chiều */
-    int cy = 176;
+    int cy = 160;
     MoveWindow(GetDlgItem(g_hwnd, IDC_LBL_PERIOD), x,       cy + 4, 72, 20, TRUE);
     MoveWindow(g_edit_period,                      x + 74,  cy,     62, 24, TRUE);
     MoveWindow(GetDlgItem(g_hwnd, IDC_LBL_ADV),    x + 146, cy + 4, 76, 20, TRUE);
@@ -729,14 +718,12 @@ static void layout_controls(int w, int h)
     MoveWindow(g_combo_filter,                     x + 328, cy,     98, 160, TRUE);
     MoveWindow(GetDlgItem(g_hwnd, IDC_LBL_WINDOW), x + 436, cy + 4, 48, 20, TRUE);
     MoveWindow(g_edit_window,                      x + 486, cy,     38, 24, TRUE);
-    MoveWindow(GetDlgItem(g_hwnd, IDC_LBL_MASK),   x + 534, cy + 4, 62, 20, TRUE);
-    MoveWindow(g_combo_mask,                       x + 598, cy,     96, 160, TRUE);
-    MoveWindow(g_btn_apply,                        x + 704, cy - 1, 78, 26, TRUE);
-    MoveWindow(g_btn_default,                      x + 788, cy - 1, 78, 26, TRUE);
-    MoveWindow(g_lbl_cmd,                          x + 876, cy + 4, w - 16 - (x + 876), 20, TRUE);
+    MoveWindow(g_btn_apply,                        x + 538, cy - 1, 78, 26, TRUE);
+    MoveWindow(g_btn_default,                      x + 622, cy - 1, 78, 26, TRUE);
+    MoveWindow(g_lbl_cmd,                          x + 710, cy + 4, w - 16 - (x + 710), 20, TRUE);
 
     /* Hàng 3: Khoảng thời gian đồ thị */
-    int ry = 216;
+    int ry = 194;
     MoveWindow(GetDlgItem(g_hwnd, IDC_LBL_CHART_TITLE), x, ry + 4, 240, 22, TRUE);
     int bx = w - 16 - (74 * 4 + 6 * 3);
     MoveWindow(g_btn_r5,   bx,             ry, 74, 26, TRUE);
@@ -785,12 +772,6 @@ static void create_controls(HWND hwnd)
 
     make_ctrl(L"STATIC", L"Cửa sổ:", 0, IDC_LBL_WINDOW);
     g_edit_window = make_ctrl(L"EDIT", L"4", WS_BORDER | ES_NUMBER, IDC_EDIT_WINDOW);
-    make_ctrl(L"STATIC", L"Cảm biến:", 0, IDC_LBL_MASK);
-    g_combo_mask  = make_ctrl(L"COMBOBOX", L"", CBS_DROPDOWNLIST, IDC_COMBO_MASK);
-    SendMessageW(g_combo_mask, CB_ADDSTRING, 0, (LPARAM)L"Cả hai");
-    SendMessageW(g_combo_mask, CB_ADDSTRING, 0, (LPARAM)L"MAX30102");
-    SendMessageW(g_combo_mask, CB_ADDSTRING, 0, (LPARAM)L"MAX6675");
-    SendMessageW(g_combo_mask, CB_SETCURSEL, 0, 0);
 
     g_btn_apply   = make_ctrl(L"BUTTON", L"Áp dụng", BS_PUSHBUTTON, IDC_BTN_APPLY);
     g_btn_default = make_ctrl(L"BUTTON", L"Mặc định", BS_PUSHBUTTON, IDC_BTN_DEFAULT);
@@ -813,8 +794,8 @@ static void invalidate_visuals(void)
 {
     RECT cr;
     GetClientRect(g_hwnd, &cr);
-    RECT r_kpi = { 0, 44, cr.right, 164 };
-    RECT r_charts = { 0, 250, cr.right, cr.bottom };
+    RECT r_kpi = { 0, 44, cr.right, 152 };
+    RECT r_charts = { 0, 226, cr.right, cr.bottom };
     InvalidateRect(g_hwnd, &r_kpi, FALSE);
     InvalidateRect(g_hwnd, &r_charts, FALSE);
 }
@@ -833,8 +814,8 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
     case WM_GETMINMAXINFO: {
         MINMAXINFO *mmi = (MINMAXINFO *)lp;
-        mmi->ptMinTrackSize.x = 960;
-        mmi->ptMinTrackSize.y = 660;
+        mmi->ptMinTrackSize.x = 980;
+        mmi->ptMinTrackSize.y = 680;
         return 0;
     }
 
@@ -866,10 +847,10 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         vst.point_count = g_chart_cnt;
         vst.analytics = g_analytics;
 
-        RECT r_kpi = { 0, 46, cr.right, 164 };
+        RECT r_kpi = { 0, 44, cr.right, 152 };
         gdi_render_kpi(hdc, r_kpi, &vst);
 
-        RECT r_charts = { 0, 250, cr.right, cr.bottom - 4 };
+        RECT r_charts = { 0, 226, cr.right, cr.bottom - 4 };
         gdi_render_charts_and_analytics(hdc, r_charts, &vst);
 
         EndPaint(hwnd, &ps);
@@ -1019,7 +1000,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int show)
         L"IoTPcMonitorWnd",
         L"IoT Monitor — UART, SQLite & Supabase (Câu 1)",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, 1180, 780,
+        CW_USEDEFAULT, CW_USEDEFAULT, 1240, 840,
         NULL, NULL, hInst, NULL);
     if (!hwnd) {
         db_close(&g_db);

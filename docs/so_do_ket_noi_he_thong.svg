@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="920" viewBox="0 0 1440 920" font-family="'Segoe UI', Arial, Helvetica, sans-serif">
+  <defs>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.1" fill="#cbd5e1" opacity="0.55" />
+    </pattern>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.07" />
+    </filter>
+    <filter id="softShadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.05" />
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrowBle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+  </defs>
+
+  <!-- Nền lưới kỹ thuật -->
+  <rect width="1440" height="920" fill="#f8fafc" />
+  <rect width="1440" height="920" fill="url(#dotGrid)" />
+
+  <!-- Tiêu đề -->
+  <text x="48" y="46" font-size="24" font-weight="700" fill="#0f172a" letter-spacing="-0.3">SƠ ĐỒ NỐI DÂY PHẦN CỨNG &amp; KIẾN TRÚC HỆ THỐNG IOT 2026</text>
+  <text x="48" y="72" font-size="14" font-weight="500" fill="#475569">EFR32xG21 (BRD4180B + BRD4001A) · MAX30102 (I2C0) · MAX6675 (SPI USART0) · App PC (C + SQLite/Supabase) · BLE Android</text>
+
+  <!-- ==================== CỘT TRÁI: SMARTPHONE & PC ==================== -->
+
+  <!-- Smartphone Android BLE -->
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="120" width="264" height="236" rx="16" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5" />
+  </g>
+  <rect x="40" y="120" width="264" height="6" rx="3" fill="#0284c7" />
+  <!-- Icon điện thoại -->
+  <rect x="56" y="142" width="26" height="42" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
+  <line x1="65" y1="178" x2="73" y2="178" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" />
+  <text x="94" y="158" font-size="16.5" font-weight="700" fill="#0f172a">Điện thoại Android</text>
+  <text x="94" y="177" font-size="12" fill="#475569">App IoT BLE Monitor (Kotlin)</text>
+  <rect x="56" y="198" width="232" height="140" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1" />
+  <text x="68" y="219" font-size="12" font-weight="700" fill="#0369a1">Quét gói BLE Advertising (Tiêu chí E)</text>
+  <text x="68" y="241" font-size="11.5" fill="#334155">• Thiết bị: IOT-N01 · ID 0x02FF</text>
+  <text x="68" y="261" font-size="11.5" fill="#334155">• Hiển thị: Nhiệt độ, Nhịp tim, SpO2</text>
+  <text x="68" y="281" font-size="11.5" fill="#334155">• Giải mã Raw Hex + RSSI + Seq</text>
+  <text x="68" y="301" font-size="11.5" fill="#334155">• Đo chu kỳ quảng bá &amp; ổn định (%)</text>
+  <rect x="68" y="313" width="136" height="17" rx="8.5" fill="#0284c7" />
+  <text x="136" y="325" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">BLE 2.4 GHz (Non-conn)</text>
+
+  <!-- Kết nối BLE (giữa Mainboard/BRD4180B và Smartphone) -->
+  <path d="M 414 236 L 314 236" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrowBle)" />
+  <!-- Sóng BLE -->
+  <path d="M 384 218 Q 374 236 384 254" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" />
+  <path d="M 374 212 Q 361 236 374 260" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+  <rect x="316" y="184" width="90" height="22" rx="6" fill="#e0f2fe" />
+  <text x="361" y="199" font-size="11.5" font-weight="700" fill="#0369a1" text-anchor="middle">BLE Quảng bá</text>
+
+  <!-- Laptop / PC -->
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="486" width="264" height="292" rx="16" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+  </g>
+  <rect x="40" y="486" width="264" height="6" rx="3" fill="#2563eb" />
+  <!-- Icon laptop -->
+  <rect x="56" y="510" width="34" height="22" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" />
+  <path d="M 50 535 L 96 535 L 92 540 L 54 540 Z" fill="#2563eb" />
+  <text x="104" y="523" font-size="17" font-weight="700" fill="#0f172a">Laptop / PC</text>
+  <text x="104" y="542" font-size="12" fill="#475569">Simplicity Studio 5 &amp; App (C)</text>
+
+  <rect x="56" y="562" width="232" height="62" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+  <text x="68" y="582" font-size="12.5" font-weight="700" fill="#1d4ed8">iot_pc.exe (100% Ngôn ngữ C)</text>
+  <text x="68" y="601" font-size="11.5" fill="#334155">• Cấu hình 2 chiều ($SET/$CFG/ACK)</text>
+  <text x="68" y="617" font-size="11.5" fill="#334155">• 3 đồ thị GDI + Phân tích Min/Max/TB</text>
+
+  <rect x="56" y="636" width="232" height="58" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  <text x="68" y="657" font-size="12" font-weight="700" fill="#0f172a">SQLite cục bộ (iot_data.db)</text>
+  <text x="68" y="676" font-size="11.5" fill="#475569">• Chống trùng (boot, seq) &amp; error_log</text>
+
+  <rect x="56" y="706" width="232" height="56" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+  <text x="68" y="727" font-size="12" font-weight="700" fill="#047857">Supabase Cloud (PostgreSQL)</text>
+  <text x="68" y="746" font-size="11.5" fill="#065f46">• Đồng bộ tự động WinHTTP + Retry</text>
+
+  <!-- Đường USB / UART 2 chiều -->
+  <line x1="314" y1="646" x2="406" y2="646" stroke="#2563eb" stroke-width="3" marker-start="url(#arrowBlue)" marker-end="url(#arrowBlue)" />
+  <rect x="316" y="612" width="88" height="22" rx="6" fill="#dbeafe" />
+  <text x="360" y="627" font-size="11.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">USB / UART</text>
+  <text x="360" y="666" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">115200 bps</text>
+
+  <!-- ==================== GIỮA: MAINBOARD BRD4001A ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="414" y="104" width="490" height="696" rx="22" fill="#f5f1e6" stroke="#cbd5e1" stroke-width="2" />
+  </g>
+  <!-- 4 lỗ ốc PCB -->
+  <circle cx="434" cy="124" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+  <circle cx="884" cy="124" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+  <circle cx="434" cy="780" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+  <circle cx="884" cy="780" r="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" />
+
+  <text x="450" y="138" font-size="18.5" font-weight="700" fill="#0f172a">Mainboard BRD4001A (WSTK)</text>
+  <!-- Badge công tắc nguồn AEM -->
+  <rect x="742" y="118" width="128" height="26" rx="13" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2" />
+  <circle cx="758" cy="131" r="4.5" fill="#d97706" />
+  <text x="770" y="135.5" font-size="12" font-weight="700" fill="#92400e">Nguồn: AEM</text>
+
+  <!-- Khối 1: BRD4180B -->
+  <g filter="url(#softShadow)">
+    <rect x="436" y="160" width="246" height="138" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  </g>
+  <!-- Icon MCU -->
+  <rect x="450" y="178" width="32" height="32" rx="6" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" />
+  <rect x="458" y="186" width="16" height="16" rx="2" fill="#4f46e5" />
+  <text x="492" y="194" font-size="16" font-weight="700" fill="#0f172a">BRD4180B</text>
+  <text x="492" y="212" font-size="12" font-weight="600" fill="#4f46e5">EFR32MG21 · 2.4 GHz 20 dBm</text>
+  <line x1="450" y1="224" x2="668" y2="224" stroke="#f1f5f9" stroke-width="1.5" />
+  <text x="450" y="245" font-size="12" fill="#334155">• Đọc cảm biến định kỳ (Sleeptimer)</text>
+  <text x="450" y="264" font-size="12" fill="#334155">• Lọc dữ liệu &amp; lưu cấu hình NVM3</text>
+  <text x="450" y="283" font-size="12" fill="#334155">• Quảng bá BLE non-connectable</text>
+
+  <!-- Khối 2: Memory LCD -->
+  <g filter="url(#softShadow)">
+    <rect x="436" y="314" width="246" height="134" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  </g>
+  <text x="450" y="338" font-size="15.5" font-weight="700" fill="#0f172a">Memory LCD 128×128</text>
+  <text x="450" y="356" font-size="11.5" fill="#475569">SPI riêng (USART2: PC00, PC02, PC03)</text>
+  <!-- Màn hình LCD minh họa -->
+  <rect x="450" y="366" width="218" height="68" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+  <rect x="456" y="372" width="206" height="56" rx="3" fill="#f1f5f9" />
+  <text x="464" y="390" font-size="11" font-weight="700" fill="#0f172a" font-family="Consolas, monospace">DO AN IOT 2026 - CAU 1</text>
+  <text x="464" y="407" font-size="10.5" fill="#334155" font-family="Consolas, monospace">T: 28.75 C | HR: 72 bpm</text>
+  <text x="464" y="422" font-size="10.5" fill="#334155" font-family="Consolas, monospace">SpO2: 97.5 % | T=1000ms</text>
+
+  <!-- Khối 3: BTN0/1, LED0/1 -->
+  <g filter="url(#softShadow)">
+    <rect x="436" y="464" width="246" height="106" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  </g>
+  <text x="450" y="488" font-size="15" font-weight="700" fill="#0f172a">BTN0/1 &amp; LED0/1 trên bo</text>
+  <rect x="450" y="497" width="146" height="20" rx="6" fill="#fef3c7" />
+  <text x="458" y="511" font-size="11.5" font-weight="700" fill="#92400e">Dùng chung chân EXP</text>
+  <text x="450" y="534" font-size="11.5" fill="#334155">• PB00/PB01: không nhấn BTN khi chạy</text>
+  <text x="450" y="553" font-size="11.5" fill="#334155">• PD02/PD03: LED nháy khi đọc SPI</text>
+
+  <!-- Khối 4: J-Link & VCOM -->
+  <g filter="url(#softShadow)">
+    <rect x="436" y="586" width="246" height="122" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  </g>
+  <text x="450" y="610" font-size="15" font-weight="700" fill="#0f172a">J-Link Debugger &amp; VCOM</text>
+  <text x="450" y="630" font-size="12" fill="#2563eb" font-weight="600">USB: Nạp Firmware &amp; UART VCOM</text>
+  <text x="450" y="652" font-size="12" fill="#334155">• USART1 (PA05 TX / PA06 RX)</text>
+  <text x="450" y="672" font-size="12" fill="#334155">• PD04: Chân bật LCD &amp; VCOM</text>
+  <text x="450" y="692" font-size="11.5" fill="#64748b">(Nhường USART0 cho MAX6675 SPI)</text>
+
+  <!-- Khối 5: Header EXP (cột bên phải trong mainboard) -->
+  <g filter="url(#softShadow)">
+    <rect x="702" y="160" width="180" height="548" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  </g>
+  <text x="792" y="182" font-size="15.5" font-weight="700" fill="#0f172a" text-anchor="middle">Header EXP</text>
+
+  <!-- Các chân Header EXP (căn đúng tâm Y của dây sang cảm biến) -->
+  <!-- y=206: EXP_7 PB00 -->
+  <rect x="716" y="192" width="144" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
+  <text x="724" y="210" font-size="12.5" font-weight="700" fill="#5b21b6">EXP_7 · PB00</text>
+  <rect x="866" y="199" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- y=248: EXP_9 PB01 -->
+  <rect x="716" y="234" width="144" height="28" rx="6" fill="#f5f3ff" stroke="#ddd6fe" />
+  <text x="724" y="252" font-size="12.5" font-weight="700" fill="#5b21b6">EXP_9 · PB01</text>
+  <rect x="866" y="241" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- y=296: EXP_20 3V3 -->
+  <rect x="716" y="282" width="144" height="28" rx="6" fill="#fef2f2" stroke="#fecaca" />
+  <text x="724" y="300" font-size="12.5" font-weight="700" fill="#b91c1c">EXP_20 · 3V3</text>
+  <rect x="866" y="289" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- y=338: EXP_1 GND -->
+  <rect x="716" y="324" width="144" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" />
+  <text x="724" y="342" font-size="12.5" font-weight="700" fill="#334155">EXP_1 · GND</text>
+  <rect x="866" y="331" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- Ghi chú giữa Header EXP -->
+  <rect x="716" y="388" width="152" height="92" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-dasharray="4 3" />
+  <text x="792" y="418" font-size="11.5" font-weight="600" fill="#64748b" text-anchor="middle">Chân khác trên EXP</text>
+  <text x="792" y="438" font-size="11" fill="#64748b" text-anchor="middle">PC00/02/03 → LCD</text>
+  <text x="792" y="456" font-size="11" fill="#64748b" text-anchor="middle">PA05/PA06 → VCOM</text>
+
+  <!-- y=542: EXP_11 PD02 -->
+  <rect x="716" y="528" width="144" height="28" rx="6" fill="#f0fdfa" stroke="#99f6e4" />
+  <text x="724" y="546" font-size="12.5" font-weight="700" fill="#0f766e">EXP_11 · PD02</text>
+  <rect x="866" y="535" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- y=584: EXP_13 PD03 -->
+  <rect x="716" y="570" width="144" height="28" rx="6" fill="#f0fdfa" stroke="#99f6e4" />
+  <text x="724" y="588" font-size="12.5" font-weight="700" fill="#0f766e">EXP_13 · PD03</text>
+  <rect x="866" y="577" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <!-- y=626: EXP_6 PC01 -->
+  <rect x="716" y="612" width="144" height="28" rx="6" fill="#f0fdfa" stroke="#99f6e4" />
+  <text x="724" y="630" font-size="12.5" font-weight="700" fill="#0f766e">EXP_6 · PC01</text>
+  <rect x="866" y="619" width="16" height="14" rx="3" fill="#eab308" stroke="#a16207" stroke-width="1" />
+
+  <text x="792" y="678" font-size="11" fill="#64748b" text-anchor="middle">3V3 &amp; GND chia qua</text>
+  <text x="792" y="694" font-size="11" fill="#64748b" text-anchor="middle">breadboard chung</text>
+
+  <!-- ==================== DÂY NỐI HEADER EXP -> CẢM BIẾN (KHÔNG CẮT CHÉO) ==================== -->
+  <!-- I2C SCL (y=206) -->
+  <line x1="882" y1="206" x2="1044" y2="206" stroke="#7c3aed" stroke-width="2.6" />
+  <!-- I2C SDA (y=248) -->
+  <line x1="882" y1="248" x2="1044" y2="248" stroke="#7c3aed" stroke-width="2.6" />
+
+  <!-- 3V3 chung (y=296 -> MAX30102 VIN; rẽ tại x=944 xuống y=476 -> MAX6675 VCC) -->
+  <line x1="882" y1="296" x2="1044" y2="296" stroke="#dc2626" stroke-width="2.6" />
+  <polyline points="944,296 944,476 1044,476" fill="none" stroke="#dc2626" stroke-width="2.6" />
+  <circle cx="944" cy="296" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />
+
+  <!-- GND chung (y=338 -> MAX30102 GND; rẽ tại x=976 xuống y=509 -> MAX6675 GND) -->
+  <line x1="882" y1="338" x2="1044" y2="338" stroke="#475569" stroke-width="2.6" />
+  <polyline points="976,338 976,509 1044,509" fill="none" stroke="#475569" stroke-width="2.6" />
+  <circle cx="976" cy="338" r="5" fill="#475569" stroke="#ffffff" stroke-width="1.5" />
+
+  <!-- SPI SCK (y=542), CS (y=584), SO (y=626) -->
+  <line x1="882" y1="542" x2="1044" y2="542" stroke="#0d9488" stroke-width="2.6" />
+  <line x1="882" y1="584" x2="1044" y2="584" stroke="#0d9488" stroke-width="2.6" />
+  <line x1="882" y1="626" x2="1044" y2="626" stroke="#0d9488" stroke-width="2.6" />
+
+  <!-- Nhãn bus giữa hành lang dây -->
+  <rect x="990" y="216" width="48" height="20" rx="5" fill="#f5f3ff" />
+  <text x="1014" y="230" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">I2C0</text>
+  <rect x="984" y="553" width="54" height="20" rx="5" fill="#f0fdfa" />
+  <text x="1011" y="567" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">SPI 1MHz</text>
+
+  <!-- ==================== CỘT PHẢI: CẢM BIẾN & ĐẦU DÒ ==================== -->
+
+  <!-- Cảm biến 1: MAX30102 -->
+  <g filter="url(#cardShadow)">
+    <rect x="1044" y="132" width="348" height="260" rx="16" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6" />
+  </g>
+  <rect x="1044" y="132" width="348" height="6" rx="3" fill="#059669" />
+  <!-- Icon nhịp tim -->
+  <path d="M 1064 164 L 1072 164 L 1076 152 L 1082 174 L 1087 160 L 1091 164 L 1100 164" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="1110" y="164" font-size="18" font-weight="700" fill="#0f172a">MAX30102</text>
+  <rect x="1250" y="146" width="124" height="24" rx="12" fill="#d1fae5" />
+  <text x="1312" y="162" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="middle">I2C · Addr 0x57</text>
+  <text x="1110" y="182" font-size="12" fill="#047857">Đo nhịp tim (bpm) &amp; SpO2 (%)</text>
+
+  <!-- Chân MAX30102 -->
+  <circle cx="1044" cy="206" r="4.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="210.5" font-size="13" font-weight="700" fill="#0f172a">SCL</text>
+  <text x="1115" y="210.5" font-size="12" fill="#475569">Xung nhịp I2C (400 kHz)</text>
+
+  <circle cx="1044" cy="248" r="4.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="252.5" font-size="13" font-weight="700" fill="#0f172a">SDA</text>
+  <text x="1115" y="252.5" font-size="12" fill="#475569">Dữ liệu I2C (FIFO 100 Hz)</text>
+
+  <circle cx="1044" cy="296" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="300.5" font-size="13" font-weight="700" fill="#b91c1c">VIN</text>
+  <text x="1115" y="300.5" font-size="12" fill="#475569">Nguồn 3.3V</text>
+
+  <circle cx="1044" cy="338" r="4.5" fill="#475569" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="342.5" font-size="13" font-weight="700" fill="#334155">GND</text>
+  <text x="1115" y="342.5" font-size="12" fill="#475569">Mass chung</text>
+
+  <rect x="1060" y="356" width="316" height="24" rx="6" fill="#fef3c7" stroke="#fde68a" />
+  <text x="1218" y="372" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="middle">Lưu ý bản tím: chuyển cầu kéo lên 3V3 (tránh 1.8V)</text>
+
+  <!-- Cảm biến 2: MAX6675 -->
+  <g filter="url(#cardShadow)">
+    <rect x="1044" y="406" width="348" height="270" rx="16" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.6" />
+  </g>
+  <rect x="1044" y="406" width="348" height="6" rx="3" fill="#0d9488" />
+  <!-- Icon nhiệt kế -->
+  <rect x="1072" y="420" width="10" height="22" rx="5" fill="#fed7aa" stroke="#ea580c" stroke-width="1.8" />
+  <circle cx="1077" cy="442" r="6.5" fill="#ea580c" />
+  <text x="1096" y="435" font-size="18" font-weight="700" fill="#0f172a">MAX6675</text>
+  <rect x="1244" y="418" width="130" height="24" rx="12" fill="#ccfbf1" />
+  <text x="1309" y="434" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">SPI · USART0</text>
+  <text x="1096" y="453" font-size="12" fill="#0f766e">Đọc nhiệt độ cặp nhiệt K (0.25 °C)</text>
+
+  <!-- Chân MAX6675 (VCC=476, GND=509, SCK=542, CS=584, SO=626) -->
+  <circle cx="1044" cy="476" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="480.5" font-size="13" font-weight="700" fill="#b91c1c">VCC</text>
+  <text x="1115" y="480.5" font-size="12" fill="#475569">Nguồn 3.3V</text>
+
+  <circle cx="1044" cy="509" r="4.5" fill="#475569" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="513.5" font-size="13" font-weight="700" fill="#334155">GND</text>
+  <text x="1115" y="513.5" font-size="12" fill="#475569">Mass chung</text>
+
+  <circle cx="1044" cy="542" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="546.5" font-size="13" font-weight="700" fill="#0f172a">SCK</text>
+  <text x="1115" y="546.5" font-size="12" fill="#475569">Xung nhịp SPI (1 MHz)</text>
+
+  <circle cx="1044" cy="584" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="588.5" font-size="13" font-weight="700" fill="#0f172a">CS</text>
+  <text x="1115" y="588.5" font-size="12" fill="#475569">Chọn chip (tích cực mức thấp)</text>
+
+  <circle cx="1044" cy="626" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2" />
+  <text x="1058" y="630.5" font-size="13" font-weight="700" fill="#0f172a">SO</text>
+  <text x="1115" y="630.5" font-size="12" fill="#475569">Dữ liệu 16-bit (MISO, có kéo lên)</text>
+
+  <!-- Cọc vít xuống Đầu dò cặp nhiệt K -->
+  <rect x="1146" y="658" width="60" height="18" rx="4" fill="#16a34a" />
+  <text x="1176" y="670.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">T+ (Đỏ)</text>
+  <rect x="1230" y="658" width="68" height="18" rx="4" fill="#16a34a" />
+  <text x="1264" y="670.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">T− (Xanh)</text>
+
+  <line x1="1176" y1="676" x2="1176" y2="718" stroke="#dc2626" stroke-width="3" />
+  <line x1="1264" y1="676" x2="1264" y2="718" stroke="#2563eb" stroke-width="3" />
+
+  <!-- Khối Đầu dò K -->
+  <g filter="url(#cardShadow)">
+    <rect x="1044" y="718" width="348" height="82" rx="14" fill="#fff7ed" stroke="#fb923c" stroke-width="1.6" />
+  </g>
+  <text x="1218" y="752" font-size="16" font-weight="700" fill="#9a3412" text-anchor="middle">Đầu dò cặp nhiệt loại K</text>
+  <text x="1218" y="776" font-size="12.5" fill="#c2410c" text-anchor="middle">Dây đỏ (+) &amp; dây xanh (−) vặn vào cọc vít module</text>
+
+  <!-- ==================== CHÚ THÍCH MÀU DÂY (LEGEND) ==================== -->
+  <g filter="url(#softShadow)">
+    <rect x="48" y="832" width="1344" height="58" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+  </g>
+
+  <line x1="78" y1="861" x2="114" y2="861" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+  <text x="124" y="866" font-size="13.5" font-weight="600" fill="#0f172a">3V3 (Nguồn chung)</text>
+
+  <line x1="286" y1="861" x2="322" y2="861" stroke="#475569" stroke-width="3.5" stroke-linecap="round" />
+  <text x="332" y="866" font-size="13.5" font-weight="600" fill="#0f172a">GND (Mass chung)</text>
+
+  <line x1="496" y1="861" x2="532" y2="861" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" />
+  <text x="542" y="866" font-size="13.5" font-weight="600" fill="#0f172a">I2C0 (PB00 / PB01)</text>
+
+  <line x1="714" y1="861" x2="750" y2="861" stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" />
+  <text x="760" y="866" font-size="13.5" font-weight="600" fill="#0f172a">SPI USART0 (PD02 / PD03 / PC01)</text>
+
+  <line x1="1014" y1="861" x2="1050" y2="861" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" />
+  <text x="1060" y="866" font-size="13.5" font-weight="600" fill="#0f172a">USB / UART (USART1)</text>
+
+  <line x1="1234" y1="861" x2="1270" y2="861" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" />
+  <text x="1280" y="866" font-size="13.5" font-weight="600" fill="#0f172a">BLE 2.4 GHz</text>
+</svg>

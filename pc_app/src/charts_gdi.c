@@ -4,18 +4,27 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #define CLR_BG          RGB(248, 250, 252)
 #define CLR_CARD        RGB(255, 255, 255)
-#define CLR_SOFT        RGB(241, 245, 249)
 #define CLR_BORDER      RGB(226, 232, 240)
-#define CLR_GRID        RGB(241, 245, 249)
+#define CLR_PLOT_BG     RGB(249, 251, 255)
+#define CLR_PLOT_BORDER RGB(196, 208, 224)
+#define CLR_GRID_MAJOR  RGB(214, 223, 235)
+#define CLR_GRID_VMINOR RGB(238, 243, 249)
+#define CLR_GRID_HMINOR RGB(236, 241, 248)
+#define CLR_AVG_LINE    RGB(30, 41, 59)
 #define CLR_TEXT        RGB(15, 23, 42)
 #define CLR_MUTED       RGB(100, 116, 139)
 
 #define CLR_TEMP        RGB(234, 88, 12)
 #define CLR_HR          RGB(225, 29, 72)
 #define CLR_SPO2        RGB(2, 132, 199)
+
+#define CLR_TEMP_SOFT   RGB(255, 247, 237)
+#define CLR_HR_SOFT     RGB(255, 241, 242)
+#define CLR_SPO2_SOFT   RGB(240, 249, 255)
 
 #define CLR_OK_BG       RGB(220, 252, 231)
 #define CLR_OK_FG       RGB(22, 101, 52)
@@ -66,15 +75,21 @@ static void draw_round_card(HDC hdc, RECT r, COLORREF bg, COLORREF border, COLOR
     }
 }
 
-static void draw_pill(HDC hdc, int right_x, int top_y, const wchar_t *text,
-                      COLORREF bg, COLORREF fg, HFONT font)
+static SIZE measure_text(HDC hdc, HFONT font, const wchar_t *text)
 {
+    SIZE sz = {0, 0};
     HGDIOBJ old_font = SelectObject(hdc, font);
-    SIZE sz = {0};
     GetTextExtentPoint32W(hdc, text, (int)wcslen(text), &sz);
+    SelectObject(hdc, old_font);
+    return sz;
+}
 
+static int draw_pill(HDC hdc, int right_x, int top_y, const wchar_t *text,
+                     COLORREF bg, COLORREF fg, HFONT font, int pad_v)
+{
+    SIZE sz = measure_text(hdc, font, text);
     int w = sz.cx + 18;
-    int h = sz.cy + 8;
+    int h = sz.cy + pad_v;
     RECT pr = { right_x - w, top_y, right_x, top_y + h };
 
     HBRUSH br = CreateSolidBrush(bg);
@@ -87,10 +102,12 @@ static void draw_pill(HDC hdc, int right_x, int top_y, const wchar_t *text,
     DeleteObject(br);
     DeleteObject(pen);
 
+    HGDIOBJ old_font = SelectObject(hdc, font);
     SetTextColor(hdc, fg);
     SetBkMode(hdc, TRANSPARENT);
     DrawTextW(hdc, text, -1, &pr, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
     SelectObject(hdc, old_font);
+    return w;
 }
 
 static void draw_text_rect(HDC hdc, RECT r, const wchar_t *text, COLORREF fg, HFONT font, UINT fmt)
@@ -106,7 +123,7 @@ void gdi_render_kpi(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
 {
     int w = rect.right - rect.left;
     int h = rect.bottom - rect.top;
-    if (w <= 0 || h <= 0) return;
+    if (w <= 0 || h <= 0 || !st) return;
 
     HDC memdc = CreateCompatibleDC(hdc_out);
     HBITMAP bmp = CreateCompatibleBitmap(hdc_out, w, h);
@@ -118,7 +135,7 @@ void gdi_render_kpi(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
     DeleteObject(bg_br);
 
     HFONT f_label = make_font(14, FW_SEMIBOLD);
-    HFONT f_val   = make_font(36, FW_BOLD);
+    HFONT f_val   = make_font(32, FW_BOLD);
     HFONT f_unit  = make_font(16, FW_SEMIBOLD);
     HFONT f_sub   = make_font(12, FW_NORMAL);
     HFONT f_pill  = make_font(12, FW_SEMIBOLD);
@@ -209,19 +226,17 @@ void gdi_render_kpi(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
             }
         }
 
-        RECT r_title = { cr.left + 16, cr.top + 14, cr.right - 130, cr.top + 36 };
-        draw_text_rect(memdc, r_title, title, CLR_MUTED, f_label, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-        draw_pill(memdc, cr.right - 14, cr.top + 12, pill_txt, pill_bg, pill_fg, f_pill);
+        int pill_w = draw_pill(memdc, cr.right - 14, cr.top + 8, pill_txt, pill_bg, pill_fg, f_pill, 6);
+        RECT r_title = { cr.left + 16, cr.top + 10, cr.right - 14 - pill_w - 8, cr.top + 30 };
+        draw_text_rect(memdc, r_title, title, CLR_MUTED, f_label,
+                       DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
-        HGDIOBJ old_f = SelectObject(memdc, f_val);
-        SIZE vsz = {0};
-        GetTextExtentPoint32W(memdc, val_buf, (int)wcslen(val_buf), &vsz);
-        SelectObject(memdc, old_f);
+        SIZE vsz = measure_text(memdc, f_val, val_buf);
 
-        RECT r_val = { cr.left + 16, cr.top + 42, cr.left + 16 + vsz.cx + 6, cr.top + 84 };
+        RECT r_val = { cr.left + 16, cr.top + 32, cr.left + 16 + vsz.cx + 6, cr.top + 72 };
         draw_text_rect(memdc, r_val, val_buf, accent, f_val, DT_LEFT | DT_BOTTOM | DT_SINGLELINE);
 
-        RECT r_unit = { r_val.right + 4, cr.top + 52, cr.right - 14, cr.top + 80 };
+        RECT r_unit = { r_val.right + 4, cr.top + 42, cr.right - 14, cr.top + 68 };
         draw_text_rect(memdc, r_unit, unit, CLR_MUTED, f_unit, DT_LEFT | DT_BOTTOM | DT_SINGLELINE);
 
         wchar_t sub_full[96];
@@ -233,8 +248,9 @@ void gdi_render_kpi(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
         } else {
             wcscpy(sub_full, sub);
         }
-        RECT r_sub = { cr.left + 16, cr.bottom - 24, cr.right - 14, cr.bottom - 6 };
-        draw_text_rect(memdc, r_sub, sub_full, CLR_MUTED, f_sub, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        RECT r_sub = { cr.left + 16, cr.bottom - 22, cr.right - 14, cr.bottom - 5 };
+        draw_text_rect(memdc, r_sub, sub_full, CLR_MUTED, f_sub,
+                       DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
     }
 
     BitBlt(hdc_out, rect.left, rect.top, w, h, memdc, 0, 0, SRCCOPY);
@@ -249,47 +265,427 @@ void gdi_render_kpi(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
     DeleteObject(f_pill);
 }
 
-static void draw_single_chart(HDC hdc, RECT cr, int sensor_idx,
-                              const db_point_t *pts, int count,
-                              HFONT f_title, HFONT f_axis)
-{
-    draw_round_card(hdc, cr, CLR_CARD, CLR_BORDER, 0, 0);
+typedef struct {
+    HFONT title;
+    HFONT meta;
+    HFONT axis;
+    HFONT badge;
+    HFONT pill;
+} chart_fonts_t;
 
-    const wchar_t *title = (sensor_idx == 0) ? L"Nhiệt độ (°C)"
+static bool sensor_point_value(const db_point_t *pt, int sensor_idx, double *out_v)
+{
+    if (sensor_idx == 0) {
+        if (!pt->has_tc) return false;
+        *out_v = pt->tc_temp;
+        return true;
+    }
+    if (sensor_idx == 1) {
+        if (!pt->has_hr) return false;
+        *out_v = (double)pt->hr_bpm;
+        return true;
+    }
+    if (!pt->has_spo2) return false;
+    *out_v = pt->spo2;
+    return true;
+}
+
+static void format_local_time(const db_point_t *pt, wchar_t *out, int cap)
+{
+    if (!out || cap <= 0) return;
+    out[0] = L'\0';
+    if (pt->epoch_sec > 0) {
+        time_t ts = (time_t)pt->epoch_sec;
+        struct tm tmv;
+        if (localtime_s(&tmv, &ts) == 0) {
+            char buf[16];
+            if (strftime(buf, sizeof(buf), "%H:%M:%S", &tmv) > 0) {
+                utf8_to_wide(buf, out, cap);
+                return;
+            }
+        }
+    }
+    const char *s = pt->recorded_at;
+    utf8_to_wide((strlen(s) >= 19) ? (s + 11) : s, out, cap);
+    if (cap > 8) out[8] = L'\0';
+}
+
+static void eval_metric_status(int sensor_idx, const db_metric_stats_t *m,
+                               const wchar_t **txt, COLORREF *bg, COLORREF *fg)
+{
+    *txt = L"Chưa có dữ liệu";
+    *bg = CLR_MUTED_BG;
+    *fg = CLR_MUTED_FG;
+    if (!m || m->count <= 0) return;
+
+    if (sensor_idx == 0) {
+        if ((m->max_val - m->min_val) <= 2.0) {
+            *txt = L"Ổn định"; *bg = CLR_OK_BG; *fg = CLR_OK_FG;
+        } else {
+            *txt = L"Đang biến thiên"; *bg = CLR_INFO_BG; *fg = CLR_INFO_FG;
+        }
+    } else if (sensor_idx == 1) {
+        if (m->avg_val >= 60.0 && m->avg_val <= 100.0) {
+            *txt = L"Bình thường"; *bg = CLR_OK_BG; *fg = CLR_OK_FG;
+        } else if (m->avg_val > 100.0) {
+            *txt = L"Nhịp nhanh"; *bg = CLR_WARN_BG; *fg = CLR_WARN_FG;
+        } else {
+            *txt = L"Nhịp chậm"; *bg = CLR_WARN_BG; *fg = CLR_WARN_FG;
+        }
+    } else {
+        if (m->avg_val >= 95.0) {
+            *txt = L"Bình thường"; *bg = CLR_OK_BG; *fg = CLR_OK_FG;
+        } else if (m->avg_val >= 90.0) {
+            *txt = L"Hơi thấp"; *bg = CLR_WARN_BG; *fg = CLR_WARN_FG;
+        } else {
+            *txt = L"Thấp"; *bg = CLR_ERR_BG; *fg = CLR_ERR_FG;
+        }
+    }
+}
+
+static void format_sensor_avg_label(int sensor_idx, double avg_v,
+                                    const wchar_t *prefix, wchar_t *out, int cap)
+{
+    if (sensor_idx == 0) {
+        swprintf(out, (size_t)cap, L"%ls%.2f °C", prefix, avg_v);
+    } else if (sensor_idx == 1) {
+        swprintf(out, (size_t)cap, L"%ls%.1f bpm", prefix, avg_v);
+    } else {
+        swprintf(out, (size_t)cap, L"%ls%.1f %%", prefix, avg_v);
+    }
+}
+
+static void draw_chart_header(HDC hdc, RECT cr, int sensor_idx,
+                              const db_metric_stats_t *m,
+                              int valid_cnt, double avg_v,
+                              COLORREF line_col, const chart_fonts_t *f)
+{
+    const wchar_t *title = (sensor_idx == 0) ? L"Nhiệt độ cặp nhiệt K (°C)"
                          : (sensor_idx == 1) ? L"Nhịp tim (bpm)"
                                              : L"SpO2 (%)";
+
+    int hdr_top = cr.top + 8;
+    int hdr_bot = cr.top + 30;
+    int hdr_mid = (hdr_top + hdr_bot) / 2;
+
+    const wchar_t *eval_txt = NULL;
+    COLORREF eval_bg = CLR_MUTED_BG, eval_fg = CLR_MUTED_FG;
+    eval_metric_status(sensor_idx, m, &eval_txt, &eval_bg, &eval_fg);
+
+    SIZE pill_sz = measure_text(hdc, f->pill, eval_txt);
+    int pill_top = hdr_mid - (pill_sz.cy + 6) / 2;
+    if (pill_top < hdr_top) pill_top = hdr_top;
+    int pill_w = draw_pill(hdc, cr.right - 14, pill_top, eval_txt, eval_bg, eval_fg, f->pill, 6);
+    int pill_left = cr.right - 14 - pill_w;
+
+    wchar_t meta_buf[128];
+    if (!m || m->count <= 0) {
+        wcscpy(meta_buf, L"Min: -- · Max: -- · SD: -- · n=0");
+    } else if (sensor_idx == 0) {
+        swprintf(meta_buf, 128, L"Min: %.2f · Max: %.2f · SD: %.2f · n=%d",
+                 m->min_val, m->max_val, m->stddev_val, m->count);
+    } else if (sensor_idx == 1) {
+        swprintf(meta_buf, 128, L"Min: %.0f · Max: %.0f · SD: %.1f · n=%d",
+                 m->min_val, m->max_val, m->stddev_val, m->count);
+    } else {
+        swprintf(meta_buf, 128, L"Min: %.1f · Max: %.1f · SD: %.1f · n=%d",
+                 m->min_val, m->max_val, m->stddev_val, m->count);
+    }
+
+    SIZE meta_sz = measure_text(hdc, f->meta, meta_buf);
+    int meta_right = pill_left - 10;
+    int meta_left = meta_right - meta_sz.cx;
+    int left_limit = meta_left - 12;
+
+    /* Colored indicator dot */
+    HBRUSH dot_br = CreateSolidBrush(line_col);
+    HPEN dot_pen = CreatePen(PS_SOLID, 1, line_col);
+    HGDIOBJ ob = SelectObject(hdc, dot_br);
+    HGDIOBJ op = SelectObject(hdc, dot_pen);
+    Ellipse(hdc, cr.left + 14, hdr_mid - 4, cr.left + 22, hdr_mid + 4);
+    SelectObject(hdc, ob);
+    SelectObject(hdc, op);
+    DeleteObject(dot_br);
+    DeleteObject(dot_pen);
+
+    int x_cur = cr.left + 28;
+    SIZE title_sz = measure_text(hdc, f->title, title);
+    int title_right = x_cur + title_sz.cx + 2;
+    if (left_limit < x_cur + 40) {
+        left_limit = pill_left - 10;
+        meta_left = pill_left - 10;
+    }
+    if (meta_right > meta_left + 10) {
+        RECT r_meta = { meta_left, hdr_top, meta_right, hdr_bot };
+        draw_text_rect(hdc, r_meta, meta_buf, CLR_MUTED, f->meta,
+                       DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+    }
+
+    if (title_right > left_limit) title_right = left_limit;
+    RECT r_title = { x_cur, hdr_top, title_right, hdr_bot };
+    draw_text_rect(hdc, r_title, title, CLR_TEXT, f->title,
+                   DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    x_cur = title_right + 14;
+
+    /* Compact inline legend: solid series line + dashed average */
+    const wchar_t *leg1 = L"— Giá trị";
+    SIZE l1_sz = measure_text(hdc, f->meta, leg1);
+    if (x_cur + l1_sz.cx <= left_limit) {
+        RECT r_l1 = { x_cur, hdr_top, x_cur + l1_sz.cx + 2, hdr_bot };
+        draw_text_rect(hdc, r_l1, leg1, line_col, f->meta,
+                       DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        x_cur += l1_sz.cx + 12;
+    }
+
+    if (valid_cnt > 0) {
+        wchar_t leg2[64];
+        format_sensor_avg_label(sensor_idx, avg_v, L"-- TB (Avg): ", leg2, 64);
+        SIZE l2_sz = measure_text(hdc, f->meta, leg2);
+        if (x_cur + l2_sz.cx <= left_limit) {
+            RECT r_l2 = { x_cur, hdr_top, x_cur + l2_sz.cx + 2, hdr_bot };
+            draw_text_rect(hdc, r_l2, leg2, CLR_AVG_LINE, f->meta,
+                           DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        }
+    }
+}
+
+static void draw_plot_grid(HDC hdc, RECT plot, int v_divs)
+{
+    HBRUSH plot_bg = CreateSolidBrush(CLR_PLOT_BG);
+    FillRect(hdc, &plot, plot_bg);
+    DeleteObject(plot_bg);
+
+    int pw = plot.right - plot.left;
+    int ph = plot.bottom - plot.top;
+
+    /* Minor vertical midpoint lines */
+    HPEN vm_pen = CreatePen(PS_SOLID, 1, CLR_GRID_VMINOR);
+    HGDIOBJ old_pen = SelectObject(hdc, vm_pen);
+    for (int g = 0; g < v_divs; g++) {
+        int gx = plot.left + (int)(((double)g + 0.5) * (double)pw / (double)v_divs + 0.5);
+        MoveToEx(hdc, gx, plot.top + 1, NULL);
+        LineTo(hdc, gx, plot.bottom - 1);
+    }
+    SelectObject(hdc, old_pen);
+    DeleteObject(vm_pen);
+
+    /* Minor horizontal midpoint lines (only when plot is tall enough) */
+    if (ph >= 84) {
+        HPEN hm_pen = CreatePen(PS_SOLID, 1, CLR_GRID_HMINOR);
+        old_pen = SelectObject(hdc, hm_pen);
+        for (int g = 0; g < 4; g++) {
+            int gy = plot.top + (int)(((double)g + 0.5) * (double)ph / 4.0 + 0.5);
+            MoveToEx(hdc, plot.left + 1, gy, NULL);
+            LineTo(hdc, plot.right - 1, gy);
+        }
+        SelectObject(hdc, old_pen);
+        DeleteObject(hm_pen);
+    }
+
+    /* Major vertical & horizontal gridlines */
+    HPEN maj_pen = CreatePen(PS_SOLID, 1, CLR_GRID_MAJOR);
+    old_pen = SelectObject(hdc, maj_pen);
+    for (int g = 1; g < v_divs; g++) {
+        int gx = plot.left + (int)((double)g * (double)pw / (double)v_divs + 0.5);
+        MoveToEx(hdc, gx, plot.top + 1, NULL);
+        LineTo(hdc, gx, plot.bottom - 1);
+    }
+    for (int g = 1; g <= 3; g++) {
+        int gy = plot.top + ph * g / 4;
+        MoveToEx(hdc, plot.left + 1, gy, NULL);
+        LineTo(hdc, plot.right - 1, gy);
+    }
+    SelectObject(hdc, old_pen);
+    DeleteObject(maj_pen);
+
+    /* Crisp 1px plot border */
+    HPEN bpen = CreatePen(PS_SOLID, 1, CLR_PLOT_BORDER);
+    HGDIOBJ ob = SelectObject(hdc, GetStockObject(HOLLOW_BRUSH));
+    old_pen = SelectObject(hdc, bpen);
+    Rectangle(hdc, plot.left, plot.top, plot.right, plot.bottom);
+    SelectObject(hdc, ob);
+    SelectObject(hdc, old_pen);
+    DeleteObject(bpen);
+}
+
+static void draw_y_axis_labels(HDC hdc, RECT cr, RECT plot, int sensor_idx,
+                               double min_v, double span, HFONT f_axis)
+{
+    int ph = plot.bottom - plot.top;
+    int step = (ph < 70) ? 2 : 1;
+
+    for (int g = 0; g <= 4; g += step) {
+        double tv = min_v + span * (double)(4 - g) / 4.0;
+        wchar_t lbl[16];
+        if (sensor_idx == 1) swprintf(lbl, 16, L"%.0f", tv);
+        else swprintf(lbl, 16, L"%.1f", tv);
+
+        int gy = plot.top + ph * g / 4;
+        RECT rl;
+        UINT fmt = DT_RIGHT | DT_SINGLELINE;
+        if (g == 0) {
+            rl.left = cr.left + 4;
+            rl.top = plot.top - 2;
+            rl.right = plot.left - 6;
+            rl.bottom = plot.top + 13;
+            fmt |= DT_TOP;
+        } else if (g == 4) {
+            rl.left = cr.left + 4;
+            rl.top = plot.bottom - 13;
+            rl.right = plot.left - 6;
+            rl.bottom = plot.bottom + 1;
+            fmt |= DT_BOTTOM;
+        } else {
+            rl.left = cr.left + 4;
+            rl.top = gy - 7;
+            rl.right = plot.left - 6;
+            rl.bottom = gy + 7;
+            fmt |= DT_VCENTER;
+        }
+        draw_text_rect(hdc, rl, lbl, CLR_MUTED, f_axis, fmt);
+    }
+}
+
+static void draw_x_axis_labels(HDC hdc, RECT cr, RECT plot,
+                               const db_point_t *pts, int count,
+                               int v_divs, HFONT f_axis)
+{
+    if (count <= 0) return;
+
+    int pw = plot.right - plot.left;
+    const int lbl_w = 58;
+    int y_top = plot.bottom + 2;
+    int y_bot = cr.bottom - 2;
+
+    if (count == 1) {
+        wchar_t tbuf[16];
+        format_local_time(&pts[0], tbuf, 16);
+        int cx = plot.left + pw / 2;
+        RECT rx = { cx - lbl_w / 2, y_top, cx + lbl_w / 2, y_bot };
+        if (rx.left < plot.left) { rx.left = plot.left; rx.right = plot.left + lbl_w; }
+        if (rx.right > plot.right) { rx.right = plot.right; rx.left = plot.right - lbl_w; }
+        draw_text_rect(hdc, rx, tbuf, CLR_MUTED, f_axis, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        return;
+    }
+
+    int last_cx = -10000;
+    for (int g = 0; g <= v_divs; g++) {
+        int gx = plot.left + (int)((double)g * (double)pw / (double)v_divs + 0.5);
+        int left = gx - lbl_w / 2;
+        if (left < plot.left) left = plot.left;
+        if (left + lbl_w > plot.right) left = plot.right - lbl_w;
+        int cx = left + lbl_w / 2;
+
+        if (g > 0 && (cx - last_cx) < 72) continue;
+        if (g > 0 && g < v_divs && ((plot.right - lbl_w / 2) - cx) < 72) continue;
+
+        int idx = (int)((double)g * (double)(count - 1) / (double)v_divs + 0.5);
+        if (idx < 0) idx = 0;
+        if (idx >= count) idx = count - 1;
+
+        wchar_t tbuf[16];
+        format_local_time(&pts[idx], tbuf, 16);
+        RECT rx = { left, y_top, left + lbl_w, y_bot };
+        draw_text_rect(hdc, rx, tbuf, CLR_MUTED, f_axis, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        last_cx = cx;
+    }
+}
+
+static void draw_isolated_dot(HDC hdc, int x, int y, COLORREF col)
+{
+    HBRUSH br = CreateSolidBrush(col);
+    HPEN pen = CreatePen(PS_SOLID, 1, col);
+    HGDIOBJ ob = SelectObject(hdc, br);
+    HGDIOBJ op = SelectObject(hdc, pen);
+    Ellipse(hdc, x - 3, y - 3, x + 3, y + 3);
+    SelectObject(hdc, ob);
+    SelectObject(hdc, op);
+    DeleteObject(br);
+    DeleteObject(pen);
+}
+
+static void draw_avg_badge(HDC hdc, RECT plot, int sensor_idx, double avg_v,
+                           int avg_y, HFONT f_badge)
+{
+    wchar_t badge_txt[48];
+    format_sensor_avg_label(sensor_idx, avg_v, L"Avg: ", badge_txt, 48);
+
+    SIZE bsz = measure_text(hdc, f_badge, badge_txt);
+    int bw = bsz.cx + 12;
+    int bh = bsz.cy + 4;
+    if (bh < 16) bh = 16;
+
+    int min_top = plot.top + 3;
+    int max_top = plot.bottom - ((bh > 16) ? (bh + 3) : 19);
+    if (max_top < min_top) max_top = min_top;
+
+    int b_top = avg_y - bh / 2;
+    if (b_top < min_top) b_top = min_top;
+    if (b_top > max_top) b_top = max_top;
+
+    RECT br_rect = { plot.right - 6 - bw, b_top, plot.right - 6, b_top + bh };
+    COLORREF soft_bg = (sensor_idx == 0) ? CLR_TEMP_SOFT
+                     : (sensor_idx == 1) ? CLR_HR_SOFT
+                                         : CLR_SPO2_SOFT;
+
+    HBRUSH br = CreateSolidBrush(soft_bg);
+    HPEN pen = CreatePen(PS_SOLID, 1, CLR_AVG_LINE);
+    HGDIOBJ ob = SelectObject(hdc, br);
+    HGDIOBJ op = SelectObject(hdc, pen);
+    RoundRect(hdc, br_rect.left, br_rect.top, br_rect.right, br_rect.bottom, bh, bh);
+    SelectObject(hdc, ob);
+    SelectObject(hdc, op);
+    DeleteObject(br);
+    DeleteObject(pen);
+
+    draw_text_rect(hdc, br_rect, badge_txt, CLR_TEXT, f_badge,
+                   DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+}
+
+static void draw_horizontal_chart(HDC hdc, RECT cr, int sensor_idx,
+                                  const db_point_t *pts, int count,
+                                  const db_metric_stats_t *m,
+                                  const chart_fonts_t *f)
+{
     COLORREF line_col = (sensor_idx == 0) ? CLR_TEMP
                       : (sensor_idx == 1) ? CLR_HR
                                           : CLR_SPO2;
+    draw_round_card(hdc, cr, CLR_CARD, CLR_BORDER, line_col, 1);
 
-    RECT r_title = { cr.left + 14, cr.top + 8, cr.right - 14, cr.top + 28 };
-    draw_text_rect(hdc, r_title, title, CLR_TEXT, f_title, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-
-    RECT plot = { cr.left + 48, cr.top + 34, cr.right - 16, cr.bottom - 22 };
-    if (plot.right - plot.left < 40 || plot.bottom - plot.top < 40) return;
-
-    /* Thu thập giá trị hợp lệ */
-    double min_v = 0.0, max_v = 100.0;
+    /* Scan valid points first so header legend & Y scaling share exact avg_v */
+    double min_v = 0.0, max_v = 100.0, sum_v = 0.0;
     int valid_cnt = 0;
+    int last_valid_idx = -1;
     for (int i = 0; i < count; i++) {
-        bool ok = (sensor_idx == 0) ? pts[i].has_tc
-                : (sensor_idx == 1) ? pts[i].has_hr
-                                    : pts[i].has_spo2;
-        if (!ok) continue;
-        double v = (sensor_idx == 0) ? pts[i].tc_temp
-                 : (sensor_idx == 1) ? (double)pts[i].hr_bpm
-                                     : pts[i].spo2;
+        double v = 0.0;
+        if (!sensor_point_value(&pts[i], sensor_idx, &v)) continue;
         if (valid_cnt == 0) {
             min_v = max_v = v;
         } else {
             if (v < min_v) min_v = v;
             if (v > max_v) max_v = v;
         }
+        sum_v += v;
         valid_cnt++;
+        last_valid_idx = i;
     }
+    double avg_v = (valid_cnt > 0) ? (sum_v / (double)valid_cnt) : 0.0;
+
+    draw_chart_header(hdc, cr, sensor_idx, m, valid_cnt, avg_v, line_col, f);
+
+    RECT plot = { cr.left + 54, cr.top + 34, cr.right - 16, cr.bottom - 22 };
+    int pw = plot.right - plot.left;
+    int ph = plot.bottom - plot.top;
+    if (pw < 40 || ph < 30) return;
+
+    int v_divs = pw / 110;
+    if (v_divs < 6) v_divs = 6;
+    if (v_divs > 12) v_divs = 12;
+
+    draw_plot_grid(hdc, plot, v_divs);
 
     if (valid_cnt == 0) {
-        draw_text_rect(hdc, plot, L"Chưa có dữ liệu", CLR_MUTED, f_axis,
+        draw_text_rect(hdc, plot, L"Chưa có dữ liệu", CLR_MUTED, f->axis,
                        DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         return;
     }
@@ -308,66 +704,74 @@ static void draw_single_chart(HDC hdc, RECT cr, int sensor_idx,
         max_v += span * 0.12;
     }
     if (sensor_idx == 2 && max_v > 100.5) max_v = 100.5;
+    if (avg_v < min_v) min_v = avg_v;
+    if (avg_v > max_v) max_v = avg_v;
     span = max_v - min_v;
     if (span <= 0.001) span = 1.0;
 
-    /* Vẽ 3 đường lưới ngang và nhãn trục Y */
-    HPEN grid_pen = CreatePen(PS_SOLID, 1, CLR_GRID);
-    HGDIOBJ old_pen = SelectObject(hdc, grid_pen);
-    for (int g = 0; g <= 2; g++) {
-        int gy = plot.top + (plot.bottom - plot.top) * g / 2;
-        MoveToEx(hdc, plot.left, gy, NULL);
-        LineTo(hdc, plot.right, gy);
+    draw_y_axis_labels(hdc, cr, plot, sensor_idx, min_v, span, f->axis);
 
-        double tv = max_v - span * (double)g / 2.0;
-        wchar_t lbl[16];
-        if (sensor_idx == 1) swprintf(lbl, 16, L"%.0f", tv);
-        else swprintf(lbl, 16, L"%.1f", tv);
-        RECT rl = { cr.left + 4, gy - 9, plot.left - 6, gy + 9 };
-        draw_text_rect(hdc, rl, lbl, CLR_MUTED, f_axis, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    }
+    double avg_norm = (avg_v - min_v) / span;
+    if (avg_norm < 0.0) avg_norm = 0.0;
+    if (avg_norm > 1.0) avg_norm = 1.0;
+    int avg_y = (plot.bottom - 2) - (int)(avg_norm * (double)(ph - 4) + 0.5);
+
+    int saved = SaveDC(hdc);
+    IntersectClipRect(hdc, plot.left + 1, plot.top + 1, plot.right - 1, plot.bottom - 1);
+
+    /* Horizontal dashed Average line */
+    LOGBRUSH lb_avg = { BS_SOLID, CLR_AVG_LINE, 0 };
+    DWORD dashes[2] = { 6, 4 };
+    HPEN avg_pen = ExtCreatePen(PS_GEOMETRIC | PS_USERSTYLE | PS_ENDCAP_FLAT, 2,
+                                &lb_avg, 2, dashes);
+    HGDIOBJ old_pen = SelectObject(hdc, avg_pen);
+    MoveToEx(hdc, plot.left + 1, avg_y, NULL);
+    LineTo(hdc, plot.right - 1, avg_y);
     SelectObject(hdc, old_pen);
-    DeleteObject(grid_pen);
+    DeleteObject(avg_pen);
 
-    /* Vẽ đường biểu đồ */
-    HPEN line_pen = CreatePen(PS_SOLID, 2, line_col);
+    /* Smooth-join series curve */
+    LOGBRUSH lb_line = { BS_SOLID, line_col, 0 };
+    HPEN line_pen = ExtCreatePen(PS_GEOMETRIC | PS_SOLID | PS_ENDCAP_ROUND | PS_JOIN_ROUND,
+                                 2, &lb_line, 0, NULL);
     old_pen = SelectObject(hdc, line_pen);
-    int prev_valid = 0;
-    int last_x = plot.left, last_y = plot.bottom;
-    int pw = plot.right - plot.left;
-    int ph = plot.bottom - plot.top;
+
+    int seg_len = 0;
+    int prev_x = plot.left, prev_y = plot.bottom;
+    int last_x = plot.left + pw / 2, last_y = plot.bottom - ph / 2;
 
     for (int i = 0; i < count; i++) {
-        bool ok = (sensor_idx == 0) ? pts[i].has_tc
-                : (sensor_idx == 1) ? pts[i].has_hr
-                                    : pts[i].has_spo2;
-        if (!ok) {
-            prev_valid = 0;
+        double v = 0.0;
+        if (!sensor_point_value(&pts[i], sensor_idx, &v)) {
+            if (seg_len == 1 && (i - 1) != last_valid_idx) {
+                draw_isolated_dot(hdc, prev_x, prev_y, line_col);
+            }
+            seg_len = 0;
             continue;
         }
-        double v = (sensor_idx == 0) ? pts[i].tc_temp
-                 : (sensor_idx == 1) ? (double)pts[i].hr_bpm
-                                     : pts[i].spo2;
-        int px = (count > 1) ? (plot.left + (int)((double)i * (double)pw / (double)(count - 1)))
-                             : (plot.left + pw / 2);
+        int px = (count > 1)
+            ? (plot.left + 1 + (int)((double)i * (double)(pw - 2) / (double)(count - 1) + 0.5))
+            : (plot.left + pw / 2);
         double norm = (v - min_v) / span;
         if (norm < 0.0) norm = 0.0;
         if (norm > 1.0) norm = 1.0;
-        int py = plot.bottom - (int)(norm * (double)ph);
+        int py = (plot.bottom - 2) - (int)(norm * (double)(ph - 4) + 0.5);
 
-        if (prev_valid) {
+        if (seg_len > 0) {
             LineTo(hdc, px, py);
         } else {
             MoveToEx(hdc, px, py, NULL);
         }
-        prev_valid = 1;
+        seg_len++;
+        prev_x = px;
+        prev_y = py;
         last_x = px;
         last_y = py;
     }
     SelectObject(hdc, old_pen);
     DeleteObject(line_pen);
 
-    /* Điểm nổi bật mới nhất */
+    /* Crisp white-rimmed marker at latest valid point */
     HBRUSH dot_br = CreateSolidBrush(line_col);
     HPEN dot_pen = CreatePen(PS_SOLID, 1, CLR_CARD);
     HGDIOBJ ob = SelectObject(hdc, dot_br);
@@ -378,128 +782,19 @@ static void draw_single_chart(HDC hdc, RECT cr, int sensor_idx,
     DeleteObject(dot_br);
     DeleteObject(dot_pen);
 
-    /* Nhãn thời gian đầu/cuối dưới trục X */
-    if (count > 0) {
-        wchar_t t0[16], t1[16];
-        const char *s0 = pts[0].recorded_at;
-        const char *s1 = pts[count - 1].recorded_at;
-        utf8_to_wide((strlen(s0) >= 19) ? s0 + 11 : s0, t0, 16);
-        utf8_to_wide((strlen(s1) >= 19) ? s1 + 11 : s1, t1, 16);
-        t0[8] = L'\0'; t1[8] = L'\0';
-        RECT rx0 = { plot.left, plot.bottom + 2, plot.left + 70, cr.bottom - 2 };
-        RECT rx1 = { plot.right - 70, plot.bottom + 2, plot.right, cr.bottom - 2 };
-        draw_text_rect(hdc, rx0, t0, CLR_MUTED, f_axis, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-        draw_text_rect(hdc, rx1, t1, CLR_MUTED, f_axis, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    }
-}
+    RestoreDC(hdc, saved);
 
-static void draw_stat_card(HDC hdc, RECT cr, int sensor_idx, const db_metric_stats_t *m,
-                           HFONT f_title, HFONT f_avg, HFONT f_lbl, HFONT f_pill)
-{
-    draw_round_card(hdc, cr, CLR_CARD, CLR_BORDER, 0, 0);
+    /* Average badge/pill drawn after curve so it stays crisp and legible */
+    draw_avg_badge(hdc, plot, sensor_idx, avg_v, avg_y, f->badge);
 
-    const wchar_t *title = (sensor_idx == 0) ? L"Phân tích Nhiệt độ (°C)"
-                         : (sensor_idx == 1) ? L"Phân tích Nhịp tim (bpm)"
-                                             : L"Phân tích SpO2 (%)";
-
-    const wchar_t *eval_txt = L"Chưa có dữ liệu";
-    COLORREF eval_bg = CLR_MUTED_BG, eval_fg = CLR_MUTED_FG;
-    if (m->count > 0) {
-        if (sensor_idx == 0) {
-            if ((m->max_val - m->min_val) <= 2.0) {
-                eval_txt = L"Ổn định"; eval_bg = CLR_OK_BG; eval_fg = CLR_OK_FG;
-            } else {
-                eval_txt = L"Đang biến thiên"; eval_bg = CLR_INFO_BG; eval_fg = CLR_INFO_FG;
-            }
-        } else if (sensor_idx == 1) {
-            if (m->avg_val >= 60.0 && m->avg_val <= 100.0) {
-                eval_txt = L"Bình thường"; eval_bg = CLR_OK_BG; eval_fg = CLR_OK_FG;
-            } else if (m->avg_val > 100.0) {
-                eval_txt = L"Nhịp nhanh"; eval_bg = CLR_WARN_BG; eval_fg = CLR_WARN_FG;
-            } else {
-                eval_txt = L"Nhịp chậm"; eval_bg = CLR_WARN_BG; eval_fg = CLR_WARN_FG;
-            }
-        } else {
-            if (m->avg_val >= 95.0) {
-                eval_txt = L"Bình thường"; eval_bg = CLR_OK_BG; eval_fg = CLR_OK_FG;
-            } else if (m->avg_val >= 90.0) {
-                eval_txt = L"Hơi thấp"; eval_bg = CLR_WARN_BG; eval_fg = CLR_WARN_FG;
-            } else {
-                eval_txt = L"Thấp"; eval_bg = CLR_ERR_BG; eval_fg = CLR_ERR_FG;
-            }
-        }
-    }
-
-    RECT r_t = { cr.left + 14, cr.top + 10, cr.right - 120, cr.top + 32 };
-    draw_text_rect(hdc, r_t, title, CLR_TEXT, f_title, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-    draw_pill(hdc, cr.right - 12, cr.top + 8, eval_txt, eval_bg, eval_fg, f_pill);
-
-    /* Hộp Trung bình nổi bật */
-    RECT avg_box = { cr.left + 14, cr.top + 38, cr.right - 14, cr.top + 74 };
-    HBRUSH sbr = CreateSolidBrush(CLR_SOFT);
-    HPEN spen = CreatePen(PS_SOLID, 1, CLR_SOFT);
-    HGDIOBJ ob = SelectObject(hdc, sbr);
-    HGDIOBJ op = SelectObject(hdc, spen);
-    RoundRect(hdc, avg_box.left, avg_box.top, avg_box.right, avg_box.bottom, 8, 8);
-    SelectObject(hdc, ob);
-    SelectObject(hdc, op);
-    DeleteObject(sbr);
-    DeleteObject(spen);
-
-    RECT r_al = { avg_box.left + 12, avg_box.top, avg_box.left + 120, avg_box.bottom };
-    draw_text_rect(hdc, r_al, L"Trung bình", CLR_MUTED, f_lbl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-
-    wchar_t avg_str[32], min_str[24], max_str[24], std_str[24], cnt_str[24];
-    if (m->count == 0) {
-        wcscpy(avg_str, L"--"); wcscpy(min_str, L"--");
-        wcscpy(max_str, L"--"); wcscpy(std_str, L"--");
-        wcscpy(cnt_str, L"0");
-    } else if (sensor_idx == 0) {
-        swprintf(avg_str, 32, L"%.2f °C", m->avg_val);
-        swprintf(min_str, 24, L"%.2f °C", m->min_val);
-        swprintf(max_str, 24, L"%.2f °C", m->max_val);
-        swprintf(std_str, 24, L"%.2f", m->stddev_val);
-        swprintf(cnt_str, 24, L"%d", m->count);
-    } else if (sensor_idx == 1) {
-        swprintf(avg_str, 32, L"%.1f bpm", m->avg_val);
-        swprintf(min_str, 24, L"%.0f bpm", m->min_val);
-        swprintf(max_str, 24, L"%.0f bpm", m->max_val);
-        swprintf(std_str, 24, L"%.1f", m->stddev_val);
-        swprintf(cnt_str, 24, L"%d", m->count);
-    } else {
-        swprintf(avg_str, 32, L"%.1f %%", m->avg_val);
-        swprintf(min_str, 24, L"%.1f %%", m->min_val);
-        swprintf(max_str, 24, L"%.1f %%", m->max_val);
-        swprintf(std_str, 24, L"%.1f", m->stddev_val);
-        swprintf(cnt_str, 24, L"%d", m->count);
-    }
-
-    RECT r_av = { avg_box.left + 110, avg_box.top, avg_box.right - 12, avg_box.bottom };
-    draw_text_rect(hdc, r_av, avg_str, CLR_TEXT, f_avg, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-
-    int col_w = (cr.right - cr.left - 36) / 2;
-    int y1 = cr.top + 82;
-    int y2 = cr.top + 106;
-    const wchar_t *k[4] = { L"Thấp nhất", L"Cao nhất", L"Độ lệch chuẩn", L"Mẫu hợp lệ" };
-    const wchar_t *v[4] = { min_str, max_str, std_str, cnt_str };
-
-    for (int i = 0; i < 4; i++) {
-        int col = i % 2;
-        int row = i / 2;
-        int rx = cr.left + 14 + col * (col_w + 10);
-        int ry = (row == 0) ? y1 : y2;
-        RECT rk = { rx, ry, rx + col_w / 2 + 12, ry + 20 };
-        RECT rv = { rx + col_w / 2, ry, rx + col_w, ry + 20 };
-        draw_text_rect(hdc, rk, k[i], CLR_MUTED, f_lbl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
-        draw_text_rect(hdc, rv, v[i], CLR_TEXT, f_title, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-    }
+    draw_x_axis_labels(hdc, cr, plot, pts, count, v_divs, f->axis);
 }
 
 void gdi_render_charts_and_analytics(HDC hdc_out, RECT rect, const gdi_view_state_t *st)
 {
     int w = rect.right - rect.left;
     int h = rect.bottom - rect.top;
-    if (w <= 0 || h <= 0) return;
+    if (w <= 0 || h <= 0 || !st) return;
 
     HDC memdc = CreateCompatibleDC(hdc_out);
     HBITMAP bmp = CreateCompatibleBitmap(hdc_out, w, h);
@@ -510,30 +805,29 @@ void gdi_render_charts_and_analytics(HDC hdc_out, RECT rect, const gdi_view_stat
     FillRect(memdc, &local, bg_br);
     DeleteObject(bg_br);
 
-    HFONT f_title = make_font(14, FW_SEMIBOLD);
-    HFONT f_axis  = make_font(11, FW_NORMAL);
-    HFONT f_avg   = make_font(20, FW_BOLD);
-    HFONT f_lbl   = make_font(13, FW_NORMAL);
-    HFONT f_pill  = make_font(12, FW_SEMIBOLD);
+    chart_fonts_t fonts = {
+        .title = make_font(14, FW_BOLD),
+        .meta  = make_font(12, FW_NORMAL),
+        .axis  = make_font(11, FW_NORMAL),
+        .badge = make_font(11, FW_BOLD),
+        .pill  = make_font(11, FW_SEMIBOLD)
+    };
+    HFONT f_lbl = make_font(13, FW_NORMAL);
 
     int pad_x = 16;
-    int gap = 14;
-    int col_w = (w - 2 * pad_x - 2 * gap) / 3;
+    int card_w = w - 2 * pad_x;
+    int gap_y = 10;
     int footer_h = 24;
-    int stat_h = 136;
-    int chart_h = h - stat_h - footer_h - 18;
-    if (chart_h < 140) chart_h = 140;
+    int card_h = (h - footer_h - 8 - 2 * gap_y) / 3;
+    if (card_h < 105) card_h = 105;
 
     for (int i = 0; i < 3; i++) {
-        int x0 = pad_x + i * (col_w + gap);
-        RECT c_rect = { x0, 2, x0 + col_w, 2 + chart_h };
-        draw_single_chart(memdc, c_rect, i, st->points, st->point_count, f_title, f_axis);
-
-        RECT s_rect = { x0, c_rect.bottom + 10, x0 + col_w, c_rect.bottom + 10 + stat_h };
+        int y0 = 2 + i * (card_h + gap_y);
+        RECT c_rect = { pad_x, y0, pad_x + card_w, y0 + card_h };
         const db_metric_stats_t *m = (i == 0) ? &st->analytics.tc
                                    : (i == 1) ? &st->analytics.hr
                                               : &st->analytics.spo2;
-        draw_stat_card(memdc, s_rect, i, m, f_title, f_avg, f_lbl, f_pill);
+        draw_horizontal_chart(memdc, c_rect, i, st->points, st->point_count, m, &fonts);
     }
 
     const wchar_t *sb_status = !st->supabase_configured ? L"Chưa cấu hình (.env)"
@@ -549,16 +843,18 @@ void gdi_render_charts_and_analytics(HDC hdc_out, RECT rect, const gdi_view_stat
              st->analytics.pending_sync);
 
     RECT r_foot = { pad_x, h - footer_h, w - pad_x, h - 2 };
-    draw_text_rect(memdc, r_foot, footer, CLR_MUTED, f_lbl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    draw_text_rect(memdc, r_foot, footer, CLR_MUTED, f_lbl,
+                   DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
     BitBlt(hdc_out, rect.left, rect.top, w, h, memdc, 0, 0, SRCCOPY);
 
     SelectObject(memdc, old_bmp);
     DeleteObject(bmp);
     DeleteDC(memdc);
-    DeleteObject(f_title);
-    DeleteObject(f_axis);
-    DeleteObject(f_avg);
+    DeleteObject(fonts.title);
+    DeleteObject(fonts.meta);
+    DeleteObject(fonts.axis);
+    DeleteObject(fonts.badge);
+    DeleteObject(fonts.pill);
     DeleteObject(f_lbl);
-    DeleteObject(f_pill);
 }
