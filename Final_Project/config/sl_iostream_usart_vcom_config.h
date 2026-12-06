@@ -85,13 +85,13 @@
 // <usart signal=TX,RX,(CTS),(RTS)> SL_IOSTREAM_USART_VCOM
 // $[USART_SL_IOSTREAM_USART_VCOM]
 #ifndef SL_IOSTREAM_USART_VCOM_PERIPHERAL       
-#define SL_IOSTREAM_USART_VCOM_PERIPHERAL        USART0
+#define SL_IOSTREAM_USART_VCOM_PERIPHERAL        USART1
 #endif
 #ifndef SL_IOSTREAM_USART_VCOM_PERIPHERAL_NO    
-#define SL_IOSTREAM_USART_VCOM_PERIPHERAL_NO     0
+#define SL_IOSTREAM_USART_VCOM_PERIPHERAL_NO     1
 #endif
 
-// USART0 TX on PA05
+// USART1 TX on PA05
 #ifndef SL_IOSTREAM_USART_VCOM_TX_PORT          
 #define SL_IOSTREAM_USART_VCOM_TX_PORT           gpioPortA
 #endif
@@ -99,7 +99,7 @@
 #define SL_IOSTREAM_USART_VCOM_TX_PIN            5
 #endif
 
-// USART0 RX on PA06
+// USART1 RX on PA06
 #ifndef SL_IOSTREAM_USART_VCOM_RX_PORT          
 #define SL_IOSTREAM_USART_VCOM_RX_PORT           gpioPortA
 #endif
@@ -107,20 +107,12 @@
 #define SL_IOSTREAM_USART_VCOM_RX_PIN            6
 #endif
 
-// USART0 CTS on PA04
+// USART1 CTS on PA04
 #ifndef SL_IOSTREAM_USART_VCOM_CTS_PORT         
 #define SL_IOSTREAM_USART_VCOM_CTS_PORT          gpioPortA
 #endif
 #ifndef SL_IOSTREAM_USART_VCOM_CTS_PIN          
 #define SL_IOSTREAM_USART_VCOM_CTS_PIN           4
-#endif
-
-// USART0 RTS on PC01
-#ifndef SL_IOSTREAM_USART_VCOM_RTS_PORT         
-#define SL_IOSTREAM_USART_VCOM_RTS_PORT          gpioPortC
-#endif
-#ifndef SL_IOSTREAM_USART_VCOM_RTS_PIN          
-#define SL_IOSTREAM_USART_VCOM_RTS_PIN           1
 #endif
 // [USART_SL_IOSTREAM_USART_VCOM]$
 // <<< sl:end pin_tool >>>
