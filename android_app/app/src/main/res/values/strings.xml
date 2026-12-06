@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IoT BLE Monitor</string>
+
+    <!-- Header & actions -->
+    <string name="status_scanning">Đang quét BLE</string>
+    <string name="status_stopped">Đã dừng</string>
+    <string name="btn_start_scan">Quét BLE</string>
+    <string name="btn_stop_scan">Dừng</string>
+    <string name="btn_reset">Reset</string>
+
+    <!-- Permission notices -->
+    <string name="notice_permission_denied">Cần cấp quyền quét Bluetooth BLE để nhận dữ liệu từ cảm biến.</string>
+
+    <!-- KPI Cards -->
+    <string name="kpi_temp_title">Nhiệt độ cặp nhiệt K (MAX6675)</string>
+    <string name="kpi_hr_title">Nhịp tim (MAX30102)</string>
+    <string name="kpi_spo2_title">SpO2 (MAX30102)</string>
+
+    <string name="placeholder_temp">--.-- °C</string>
+    <string name="placeholder_hr">-- bpm</string>
+    <string name="placeholder_spo2">--.- %</string>
+
+    <!-- Status chips -->
+    <string name="chip_waiting">Chờ dữ liệu</string>
+    <string name="chip_valid">Hợp lệ</string>
+    <string name="chip_tc_open">Hở mạch đầu dò</string>
+    <string name="chip_spi_error">Lỗi SPI</string>
+    <string name="chip_no_finger">Chưa đặt ngón tay</string>
+    <string name="chip_i2c_error">Lỗi I2C</string>
+    <string name="chip_measuring">Đang đo...</string>
+
+    <!-- Broadcast Packet Card -->
+    <string name="card_packet_title">Gói quảng bá BLE</string>
+    <string name="label_device">Thiết bị</string>
+    <string name="label_mac">Địa chỉ MAC</string>
+    <string name="label_rssi">RSSI</string>
+    <string name="label_seq">Seq</string>
+    <string name="label_last_update">Cập nhật lúc</string>
+    <string name="label_status_flags">Cờ trạng thái</string>
+    <string name="label_raw_hex">Raw Hex (0x02FF)</string>
+
+    <string name="placeholder_dash">--</string>
+    <string name="placeholder_rssi">-- dBm</string>
+    <string name="placeholder_time">--:--:--</string>
+    <string name="placeholder_flags">Chưa có dữ liệu</string>
+
+    <!-- Stability Card -->
+    <string name="card_stability_title">Kiểm tra cập nhật &amp; độ ổn định</string>
+    <string name="label_adv_interval">Chu kỳ quảng bá đo được</string>
+    <string name="label_sample_interval">Chu kỳ cập nhật mẫu</string>
+    <string name="label_total_packets">Tổng gói nhận</string>
+    <string name="label_missed_seq">Mất seq</string>
+    <string name="label_stability">Độ ổn định</string>
+
+    <string name="placeholder_ms">-- ms</string>
+    <string name="placeholder_zero">0</string>
+    <string name="placeholder_percent">--.-%</string>
+</resources>
