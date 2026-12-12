@@ -1,5 +1,6 @@
 package com.iot.blemonitor
 
+import com.iot.blemonitor.ips.core.IpsPacketDecoder
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -57,6 +58,11 @@ object BlePacketDecoder {
         timestampMs: Long = System.currentTimeMillis(),
     ): BleSensorPacket? {
         if (payload.size < PAYLOAD_SIZE) {
+            return null
+        }
+        // Gói trạm neo Câu 2 (22 byte, byte 0 = 0x02) dùng chung company 0x02FF:
+        // không được đọc nhầm thành gói Câu 1.
+        if (IpsPacketDecoder.isIpsPayload(payload)) {
             return null
         }
 
