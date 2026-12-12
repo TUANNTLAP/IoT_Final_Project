@@ -34,6 +34,7 @@ data class BleSensorPacket(
 object BlePacketDecoder {
     const val COMPANY_ID: Int = 0x02FF
     const val TARGET_DEVICE_NAME: String = "IOT-N01"
+    const val TARGET_DEVICE_ID: Int = 0x01
     const val PAYLOAD_SIZE: Int = 8
 
     const val STATUS_PPG_OK: Int = 0x01
@@ -48,6 +49,17 @@ object BlePacketDecoder {
     private const val HR_NO_DATA: Int = 0xFF
     private const val SPO2_NO_DATA: Int = 0xFFFF
     private const val COMPANY_ID_HEX_PREFIX: String = "FF 02 "
+
+    fun isTargetDevice(deviceName: String?, payload: ByteArray): Boolean {
+        if (deviceName?.trim() != TARGET_DEVICE_NAME) {
+            return false
+        }
+        if (payload.size != PAYLOAD_SIZE) {
+            return false
+        }
+        val deviceId = payload[0].toInt() and 0xFF
+        return deviceId == TARGET_DEVICE_ID
+    }
 
     fun decode(
         payload: ByteArray,

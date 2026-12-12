@@ -113,15 +113,18 @@ class BleScannerController(
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun handleScanResult(result: ScanResult) {
         val scanRecord = result.scanRecord ?: return
         val payload = scanRecord.getManufacturerSpecificData(BlePacketDecoder.COMPANY_ID) ?: return
-        if (payload.size < BlePacketDecoder.PAYLOAD_SIZE) {
+
+        val rawName = scanRecord.deviceName?.takeIf { it.isNotBlank() }
+            ?: result.device?.name?.takeIf { it.isNotBlank() }
+        if (!BlePacketDecoder.isTargetDevice(rawName, payload)) {
             return
         }
 
-        val deviceName = scanRecord.deviceName?.takeIf { it.isNotBlank() }
-            ?: BlePacketDecoder.TARGET_DEVICE_NAME
+        val deviceName = rawName!!.trim()
         val deviceAddress = result.device?.address.orEmpty()
 
         val packet = BlePacketDecoder.decode(

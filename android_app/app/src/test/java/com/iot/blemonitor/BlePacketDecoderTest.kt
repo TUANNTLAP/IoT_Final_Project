@@ -1,6 +1,7 @@
 package com.iot.blemonitor
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -88,6 +89,26 @@ class BlePacketDecoderTest {
         val packet = BlePacketDecoder.decode(payload)
         assertNotNull(packet)
         assertEquals(-5.25, packet!!.tcTempC!!, 0.001)
+    }
+
+    @Test
+    fun targetDeviceFilterRejectsOtherClassroomBoards() {
+        val validPayload = BlePacketDecoder.encode(deviceId = 0x01, seq = 1)
+        assertTrue(BlePacketDecoder.isTargetDevice("IOT-N01", validPayload))
+
+        // Reject other groups' EFR32 kits sharing Company ID 0x02FF
+        val envPayload = byteArrayOf(0x21, 0x05, 0x33, 0x00, 0x20, 0x08, 0x38, 0x03)
+        assertFalse(BlePacketDecoder.isTargetDevice("EFR32_ENV", envPayload))
+
+        val group3Payload = byteArrayOf(0x03, 0x35, 0x0C, 0xFC.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x27, 0x91.toByte())
+        assertFalse(BlePacketDecoder.isTargetDevice("DOAN_N03", group3Payload))
+
+        // Reject missing/blank name, wrong deviceId, or wrong payload length
+        assertFalse(BlePacketDecoder.isTargetDevice(null, validPayload))
+        assertFalse(BlePacketDecoder.isTargetDevice("", validPayload))
+        assertFalse(BlePacketDecoder.isTargetDevice("IOT-N01", BlePacketDecoder.encode(deviceId = 0x03, seq = 1)))
+        assertFalse(BlePacketDecoder.isTargetDevice("IOT-N01", validPayload.copyOf(7)))
+        assertFalse(BlePacketDecoder.isTargetDevice("IOT-N01", validPayload + byteArrayOf(0x00)))
     }
 
     @Test
