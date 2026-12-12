@@ -71,7 +71,7 @@ class IndoorActivity : AppCompatActivity() {
         }
     }
 
-    /** Chế độ mô phỏng: 5 gói/s mỗi trạm, giống chu kỳ quảng bá 200 ms của firmware. */
+    /** Chế độ mô phỏng: 10 gói/s mỗi trạm, giống chu kỳ quảng bá 100 ms của firmware. */
     private val simRunnable = object : Runnable {
         override fun run() {
             val s = sim ?: return
@@ -80,7 +80,7 @@ class IndoorActivity : AppCompatActivity() {
                 val packet = IpsPacketDecoder.decode(p.payload) ?: continue
                 engine.onPacket(packet, p.rssiDbm, now, "IPS-N${p.nodeId}")
             }
-            handler.postDelayed(this, 200)
+            handler.postDelayed(this, 100)
         }
     }
 
