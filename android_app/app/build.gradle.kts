@@ -48,4 +48,6 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 
     testImplementation("junit:junit:4.13.2")
+    // org.json thật cho unit test JVM (bản trong android.jar chỉ là stub) - dùng bởi HouseMapJsonTest
+    testImplementation("org.json:json:20240303")
 }

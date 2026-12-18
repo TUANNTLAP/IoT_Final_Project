@@ -32,14 +32,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IoTBleMonitor">
 
+        <!-- Màn hình chọn chế độ: Câu 1 hoặc Câu 2 -->
         <activity
-            android:name=".MainActivity"
+            android:name=".LauncherActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Câu 1: giám sát cảm biến (giữ nguyên) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- Câu 2: định vị trong nhà -->
+        <activity
+            android:name=".ips.ui.IndoorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+
+        <activity
+            android:name=".ips.ui.CalibrationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

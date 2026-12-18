@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cols": 8,
+  "rows": 8,
+  "cellSizeM": 0.75,
+  "rooms": [
+    { "id": 1, "name": "Phòng 1", "color": "#4E79A7", "rects": [[0, 0, 3, 3]] },
+    { "id": 2, "name": "Phòng 2", "color": "#F28E2B", "rects": [[4, 0, 7, 3]] },
+    { "id": 3, "name": "Phòng 3", "color": "#59A14F", "rects": [[0, 4, 3, 7]] },
+    { "id": 4, "name": "Phòng 4", "color": "#B07AA1", "rects": [[4, 4, 7, 7]] }
+  ],
+  "anchorOverrides": {}
+}

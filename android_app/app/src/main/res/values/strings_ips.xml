@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màn hình chọn chế độ -->
+    <string name="launcher_subtitle">Đồ án IoT 2026 · EFR32xG21</string>
+    <string name="launcher_cau1_title">Câu 1 – Giám sát cảm biến</string>
+    <string name="launcher_cau1_desc">Giải mã gói quảng bá IOT-N01, độ ổn định truyền BLE</string>
+    <string name="launcher_cau2_title">Câu 2 – Định vị trong nhà</string>
+    <string name="launcher_cau2_desc">Quét 3 trạm neo IPS-N1..N3, xác định phòng và hiển thị dữ liệu tại từng trạm</string>
+
+    <!-- Màn hình định vị -->
+    <string name="indoor_title">Định vị trong nhà</string>
+    <string name="btn_calibration">Hiệu chuẩn</string>
+    <string name="status_simulating">Mô phỏng</string>
+    <string name="btn_log_start">Ghi log</string>
+    <string name="btn_log_stop">Dừng log</string>
+    <string name="room_label">Bạn đang ở</string>
+    <string name="room_unknown">Chưa xác định</string>
+    <string name="room_corridor">Hành lang</string>
+    <string name="room_detail_none">Đang chờ gói từ các trạm neo…</string>
+    <string name="room_detail">Ô (%1$d, %2$d) · (%3$s m; %4$s m) · ±%5$s m</string>
+    <string name="summary_anchors">%1$d/%2$d trạm · n = %3$s (%4$s)</string>
+    <string name="n_source_auto">tự động</string>
+    <string name="n_source_manual">tay</string>
+    <string name="n_source_default">mặc định</string>
+    <string name="confidence_high">Tin cậy cao</string>
+    <string name="confidence_low">Tin cậy thấp</string>
+    <string name="confidence_near">Gần trạm</string>
+    <string name="confidence_none">Chưa có vị trí</string>
+    <string name="sim_hint">Chế độ mô phỏng: chạm lên bản đồ để đặt vị trí thật.</string>
+    <string name="log_started">Đang ghi log: %1$s</string>
+    <string name="log_stopped">Đã lưu %1$d dòng vào %2$s</string>
+
+    <!-- Thẻ trạm -->
+    <string name="station_waiting_name">IPS-N%1$d</string>
+    <string name="station_state_active">Đang nhận</string>
+    <string name="station_state_lost">Mất tín hiệu</string>
+    <string name="station_state_none">Chưa thấy</string>
+    <string name="station_signal">RSSI %1$d dBm (lọc %2$s) · d ≈ %3$s m · %4$s s trước</string>
+    <string name="station_signal_none">Chưa nhận gói nào từ trạm này</string>
+    <string name="station_pos">Vị trí trạm (%1$s m; %2$s m) · REF1M %3$d dBm · TX %4$d dBm · %5$d gói</string>
+    <string name="tile_tc">Nhiệt độ K</string>
+    <string name="tile_hr">Nhịp tim</string>
+    <string name="tile_spo2">SpO2</string>
+    <string name="tile_chip">Nhiệt độ chip</string>
+    <string name="value_dash">—</string>
+    <string name="note_not_installed">không lắp</string>
+    <string name="note_open">hở mạch</string>
+    <string name="note_no_finger">chưa đặt ngón tay</string>
+    <string name="note_measuring">đang đo</string>
+    <string name="note_ok">hợp lệ</string>
+    <string name="note_error">lỗi</string>
+
+    <!-- Màn hình hiệu chuẩn -->
+    <string name="calib_title">Hiệu chuẩn định vị</string>
+    <string name="calib_ref_title">RSSI tham chiếu tại 1 m (REF1M)</string>
+    <string name="calib_ref_help">Đặt điện thoại cách trạm đúng 1 m, cùng độ cao, rồi bấm Đo. Lưu ý: giá trị lưu ở đây chỉ áp dụng cho điện thoại này.</string>
+    <string name="calib_node">N%1$d</string>
+    <string name="calib_ref_current">Đang dùng: %1$d dBm (%2$s)</string>
+    <string name="calib_ref_from_packet">từ gói</string>
+    <string name="calib_ref_from_override">ghi đè trên điện thoại</string>
+    <string name="calib_ref_unknown">Chưa nhận gói từ trạm này</string>
+    <string name="btn_measure">Đo 1 m (10 s)</string>
+    <string name="btn_save_ref">Lưu REF1M</string>
+    <string name="btn_clear_ref">Xóa ghi đè</string>
+    <string name="calib_measuring">Đang đo… %1$d mẫu</string>
+    <string name="calib_result">Trung bình %1$s dBm · độ lệch %2$s dB · %3$d mẫu</string>
+    <string name="calib_result_bad">Độ lệch chuẩn lớn hơn 4 dB hoặc quá ít mẫu: nên đo lại.</string>
+    <string name="calib_ref_saved">Đã lưu REF1M = %1$d dBm cho N%2$d</string>
+    <string name="calib_n_title">Hệ số suy hao n</string>
+    <string name="calib_n_auto">Tự động (từ RSSI giữa các trạm)</string>
+    <string name="calib_n_manual">Nhập tay</string>
+    <string name="calib_n_hint">n (1,6 – 4,0)</string>
+    <string name="calib_n_now">n đang dùng: %1$s (%2$s)</string>
+    <string name="calib_pairs_none">Chưa có cặp trạm nào báo RSSI lẫn nhau.</string>
+    <string name="calib_pair_line">N%1$d nghe N%2$d: %3$d dBm ở %4$s m → n = %5$s</string>
+    <string name="calib_filter_title">Bộ lọc</string>
+    <string name="calib_window_hint">Cửa sổ RSSI (giây, 1 – 5)</string>
+    <string name="calib_alpha_hint">α làm mượt vị trí (0,1 – 1,0)</string>
+    <string name="btn_save_params">Lưu tham số</string>
+    <string name="btn_reset_params">Khôi phục mặc định</string>
+    <string name="calib_params_saved">Đã lưu tham số</string>
+    <string name="calib_params_invalid">Giá trị không hợp lệ</string>
+    <string name="calib_map_title">Bản đồ nhà (JSON)</string>
+    <string name="calib_map_help">rects = [xMin, yMin, xMax, yMax] theo ô, tính cả hai đầu. Gốc (0, 0) ở góc trên bên trái.</string>
+    <string name="btn_save_map">Lưu bản đồ</string>
+    <string name="btn_reload_assets">Nạp lại từ assets</string>
+    <string name="calib_map_saved">Đã lưu bản đồ</string>
+    <string name="calib_sim_title">Chế độ mô phỏng (chỉ bản debug)</string>
+    <string name="calib_sim_switch">Dùng dữ liệu giả lập thay cho BLE</string>
+    <string name="calib_sim_help">Dùng khi không có board: app tự sinh gói của 3 trạm theo mô hình suy hao, nhiễu 4 dB.</string>
+</resources>

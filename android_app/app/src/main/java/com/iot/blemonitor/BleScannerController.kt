@@ -9,10 +9,22 @@ import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
 
+/** Gói quảng bá thô có Manufacturer Data company 0x02FF (dùng cho màn hình Câu 2). */
+data class RawAdvertisement(
+    val payload: ByteArray,
+    val deviceName: String?,
+    val deviceAddress: String,
+    val rssi: Int,
+    /** Thời điểm nhận theo đồng hồ khởi động (SystemClock.elapsedRealtime), ms. */
+    val elapsedRealtimeMs: Long,
+)
+
 class BleScannerController(
     private val context: Context,
     private val onPacket: (BleSensorPacket) -> Unit,
     private val onStateChanged: (isScanning: Boolean, errorMessage: String?) -> Unit,
+    /** Tùy chọn: nhận mọi gói company 0x02FF ở dạng thô, trước khi giải mã Câu 1. */
+    private val onRawPacket: ((RawAdvertisement) -> Unit)? = null,
 ) {
     var isScanning: Boolean = false
         private set
@@ -120,6 +132,17 @@ class BleScannerController(
 
         val rawName = scanRecord.deviceName?.takeIf { it.isNotBlank() }
             ?: result.device?.name?.takeIf { it.isNotBlank() }
+
+        onRawPacket?.invoke(
+            RawAdvertisement(
+                payload = payload,
+                deviceName = rawName,
+                deviceAddress = result.device?.address.orEmpty(),
+                rssi = result.rssi,
+                elapsedRealtimeMs = result.timestampNanos / 1_000_000L,
+            )
+        )
+
         if (!BlePacketDecoder.isTargetDevice(rawName, payload)) {
             return
         }

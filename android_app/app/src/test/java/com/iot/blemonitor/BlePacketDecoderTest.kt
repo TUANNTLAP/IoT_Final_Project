@@ -224,4 +224,11 @@ class BlePacketDecoderTest {
         assertNull(snap.avgSampleIntervalMs)
         assertNull(snap.stabilityPercent)
     }
+
+    @Test
+    fun ignoresCau2AnchorPacket() {
+        // Gói trạm neo Câu 2 dùng chung company 0x02FF nhưng dài 22 byte, byte 0 = 0x02
+        val cau2 = com.iot.blemonitor.ips.core.IpsPacketDecoder.encode(nodeId = 2, tcTempC = 27.38)
+        assertNull(BlePacketDecoder.decode(payload = cau2))
+    }
 }
